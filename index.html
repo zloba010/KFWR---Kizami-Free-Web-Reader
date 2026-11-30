@@ -21,6 +21,23 @@ if ('serviceWorker' in navigator) {
   }
 }
 </script>
+
+<!-- === KIZAMIA ECONOMY: стили виджета === -->
+<link rel="stylesheet" href="https://zloba010.github.io/KizamiaEconomy/economy-ui.css">
+<style>
+  [data-theme="dark"] .ke-balance {
+    background: rgba(36, 28, 22, 0.92) !important;
+    color: #eae6df !important;
+    border-color: rgba(234, 230, 223, 0.18) !important;
+  }
+  [data-theme="glass"] .ke-balance {
+    background: rgba(255, 255, 255, 0.55) !important;
+    color: #2d3748 !important;
+    border-color: rgba(255, 255, 255, 0.9) !important;
+  }
+</style>
+<!-- === /KIZAMIA ECONOMY === -->
+
 <style>
 :root{ --radius:14px; --ease:cubic-bezier(.2,.7,.3,1); }
 [data-theme="light"]{
@@ -1150,6 +1167,13 @@ input{ font:inherit; }
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- === KIZAMIA ECONOMY: ядро + UI + трекер чтения === -->
+<script src="https://zloba010.github.io/KizamiaEconomy/economy.js"></script>
+<script src="https://zloba010.github.io/KizamiaEconomy/economy-ui.js"></script>
+<script src="https://zloba010.github.io/KizamiaEconomy/economy-reading.js"></script>
+<!-- === /KIZAMIA ECONOMY === -->
+
 <script>
 "use strict";
 
@@ -3135,10 +3159,20 @@ async function openBook(id){
       goToPage(clamp(meta.page || 0, 0, totalPages - 1));
     });
   }
+  /* === KIZAMIA ECONOMY: старт трекера чтения === */
+  if (window.KizamiaReading) {
+    KizamiaReading.start(id, totalPages || 1);
+  }
+  /* === /KIZAMIA ECONOMY === */
 }
 function closeBook(){
   stopSpeaking();
   saveProgressNow();
+  /* === KIZAMIA ECONOMY: остановка трекера чтения === */
+  if (window.KizamiaReading) {
+    KizamiaReading.stop();
+  }
+  /* === /KIZAMIA ECONOMY === */
   currentBook = null;
   pdfDoc = null; pdfBusy = false; pdfQueued = null;
   currentToc = [];
@@ -3177,6 +3211,11 @@ function goToPage(i){
   if (mode === 'text') textViewport.scrollLeft = i * pageWidth;
   else if (mode === 'pdf') renderPdfPage(i + 1);
   updatePageLabel(); updateBookmarkButton(); updateAddBookmarkLabel(); saveProgress();
+  /* === KIZAMIA ECONOMY: сообщаем о смене страницы === */
+  if (window.KizamiaReading) {
+    KizamiaReading.onPageChange(i, totalPages);
+  }
+  /* === /KIZAMIA ECONOMY === */
 }
 function updatePageLabel(){
   const label = $('#page-label');
